@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { FormEvent, useState } from "react";
-import { PRODUCTS, type Drop } from "@/lib/catalog";
+import type { Drop, Processor, Product } from "@/lib/catalog";
 import type { Farmer, Reservation } from "@/lib/orders";
 import { GATES, inspectionLabel, isPaid, money, type Gates, type Lot } from "@/lib/sales";
 
@@ -17,6 +17,8 @@ export type SalesData = {
   ordersOpen: boolean;
   paymentsOpen: boolean;
   drops: Drop[];
+  products: Product[];
+  processors: Processor[];
   defaultFeeBps: number;
 };
 
@@ -43,7 +45,7 @@ function recordsCsv(data: SalesData) {
     .map((o) => {
       const lot = data.lots.find((l) => l.id === o.lot_id);
       const seller = data.farmers.find((f) => f.id === lot?.farmer_id);
-      const product = PRODUCTS.find((p) => p.id === o.product_id);
+      const product = data.products.find((p) => p.id === o.product_id);
       return [
         o.id, o.lot_id, `${product?.name || o.product_id} x ${o.qty}`, o.final_lb, o.boxes, o.name,
         [o.addr_street, o.addr_city, o.addr_state, o.addr_zip].filter(Boolean).join(", "),
@@ -246,7 +248,7 @@ export function DeskSales({ data, post, reload }: Props) {
                 {DROPS.map((d) => <option key={d.id} value={d.id}>{d.title}</option>)}
               </select>
             </label>
-            <label>Plant<input name="plantName" defaultValue="McLemore’s Abattoir" required /></label>
+            <label>Plant<input name="plantName" list="lbc-plants" defaultValue={data.processors[0]?.name || ""} required /><datalist id="lbc-plants">{data.processors.map((x) => <option key={x.id} value={x.name} />)}</datalist></label>
             <label>Establishment number<input name="plantEst" placeholder="53" /></label>
             <label>Inspection
               <select name="inspection" defaultValue="state">
@@ -281,7 +283,7 @@ export function DeskSales({ data, post, reload }: Props) {
             <thead><tr><th>Ticket</th><th>Where it stands</th><th>Next step</th></tr></thead>
             <tbody>
               {live.map((o) => {
-                const product = PRODUCTS.find((p) => p.id === o.product_id);
+                const product = data.products.find((p) => p.id === o.product_id);
                 const paid = isPaid(o.pay_status);
                 return (
                   <tr key={o.id}>

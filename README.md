@@ -72,14 +72,15 @@ deployment. Never make a live payment to test.
 
 ## Running it from the desk (no code change)
 
-- **What is for sale**: the price shown for each box, whether it is on the site, and the drops (dates, pounds,
-  status) are set on the desk and saved as an overlay on `src/lib/catalog.ts`
+- **What is for sale**: boxes (add, edit, price, show or hide), drops, and the public farm and plant
+  profiles are all set on the desk and saved as an overlay on `src/lib/catalog.ts`
   (`db/migrations/20261207b_lbc_catalog.sql`). The shop, order form and drops page read it.
 - **A rancher's deal**: commission percent and a note of what was agreed, per rancher. He sees it on his
   private page before accepting the terms, and card payments take that percent.
 - **Adding a customer or a rancher by hand**: fill in `/order` or `/sell` for them (linked from the desk).
-- Still in code: new products, and public farm and plant profiles (nothing is published about a farm until
-  the rancher confirms it in writing).
+- A farm profile says "confirmation still open" until "Confirmed by the rancher" is ticked. Tick only
+  practices the rancher has confirmed.
+- What to charge: `docs/PRICING.md` (research, 2026-12-07).
 - Delivery is not offered or scheduled. Pickup is at the plant; delivering meat needs a license (`docs/LICENSING.md`).
 
 ## Running a drop

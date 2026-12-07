@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { SPECIES, farmById, processorById } from "@/lib/catalog";
+import { SPECIES } from "@/lib/catalog";
 import { liveCatalog } from "@/lib/live-catalog";
 import { publicCounts } from "@/lib/db";
 import { CLOCK, readyCopy } from "@/lib/timing";
@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 
 export default async function DropsPage() {
   const counts = await publicCounts();
-  const { drops: DROPS } = await liveCatalog();
+  const { drops: DROPS, farms, processors } = await liveCatalog();
   const openSpecies = new Set(DROPS.filter((d) => d.status !== "closed").map((d) => d.species));
   return (
     <main className="section">
@@ -17,8 +17,8 @@ export default async function DropsPage() {
       <h1>Upcoming beef drops.</h1>
       <p className="lede">{readyCopy()}</p>
       {DROPS.map((d) => {
-        const farm = farmById(d.farmId);
-        const proc = processorById(d.processorId);
+        const farm = farms.find((f) => f.id === d.farmId);
+        const proc = processors.find((x) => x.id === d.processorId);
         const live = counts.drops[d.id];
         const committed = Math.round(d.committedLb + (live?.lb || 0));
         const fillPct = Math.min(100, Math.round((committed / d.fillFloorLb) * 100));

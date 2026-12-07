@@ -1,7 +1,12 @@
 import Link from "next/link";
-import { FARMS, PROCESSORS, practiceLabels } from "@/lib/catalog";
+import { practiceLabels } from "@/lib/catalog";
+import { liveCatalog } from "@/lib/live-catalog";
 
-export default function FarmsPage() {
+// Always fresh: farms and plants are edited on the desk.
+export const dynamic = "force-dynamic";
+
+export default async function FarmsPage() {
+  const { farms: FARMS, processors: PROCESSORS } = await liveCatalog();
   return (
     <main className="section">
       <p className="eyebrow">Know the farm</p>
@@ -10,7 +15,7 @@ export default function FarmsPage() {
       <div className="grid">
         {FARMS.map((f) => (
           <article className="card" key={f.id}>
-            <p className="eyebrow">{f.milesFromVidalia} miles from Vidalia</p>
+            {f.milesFromVidalia > 0 && <p className="eyebrow">{f.milesFromVidalia} miles from Vidalia</p>}
             <h2>{f.name}</h2>
             <p>{f.area}</p>
             <p>{f.story}</p>

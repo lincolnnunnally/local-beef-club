@@ -3,13 +3,13 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
-import { PRODUCTS } from "@/lib/catalog";
+import { withOverlay, type Product } from "@/lib/catalog";
 import type { Farmer, Reservation } from "@/lib/orders";
 import { inspectionLabel, isPaid, type Lot } from "@/lib/sales";
 
 // A sheet to print and hand the plant: who is coming for which boxes from one lot.
 
-type Data = { reservations: Reservation[]; farmers: Farmer[]; lots: Lot[] };
+type Data = { reservations: Reservation[]; farmers: Farmer[]; lots: Lot[]; products: Product[] };
 
 function Sheet() {
   const lotId = useSearchParams().get("lot") || "";
@@ -21,7 +21,7 @@ function Sheet() {
       .then(async (res) => {
         const json = await res.json().catch(() => ({}));
         if (!res.ok || !json.ok) throw new Error(res.status === 401 ? "Sign in at the desk first." : json.message || "Could not load.");
-        setData({ reservations: json.reservations || [], farmers: json.farmers || [], lots: json.lots || [] });
+        setData({ reservations: json.reservations || [], farmers: json.farmers || [], lots: json.lots || [], products: withOverlay(json.catalog).allProducts });
       })
       .catch((err) => setError(err instanceof Error ? err.message : "Could not load."));
   }, []);
@@ -56,7 +56,7 @@ function Sheet() {
               <tr key={o.id}>
                 <td>{o.id}</td>
                 <td>{o.name}<br /><span className="muted">{o.phone}</span></td>
-                <td>{PRODUCTS.find((p) => p.id === o.product_id)?.name || o.product_id} × {o.qty}</td>
+                <td>{data.products.find((p) => p.id === o.product_id)?.name || o.product_id} × {o.qty}</td>
                 <td>{o.boxes}</td>
                 <td>{Math.round(Number(o.final_lb))}</td>
                 <td>{isPaid(o.pay_status) ? "Yes" : "NO"}</td>

@@ -388,49 +388,133 @@ export function practiceLabels(p: Practice) {
 }
 
 /**
- * What the desk has changed without a code change (db/migrations/20261207b_lbc_catalog.sql):
- * a price per product, whether it is shown, and the list of drops.
+ * What the desk has changed without a code change (db/migrations/20261207b_lbc_catalog.sql).
+ * prices: the price shown per product, and whether it is on the site.
+ * products / farms / processors: added ones, or edited copies of the ones above (matched by id).
+ * drops: when present, the whole list of drops.
  */
 export type CatalogOverlay = {
   prices?: Record<string, { price?: number; hidden?: boolean }>;
   drops?: Drop[];
+  products?: Product[];
+  farms?: Farm[];
+  processors?: Processor[];
 };
 
 export const DROP_STATUSES: Drop["status"][] = ["open", "filling", "harvest-set", "aging", "ready", "closed"];
+export const PRODUCT_KINDS: Product["kind"][] = ["family", "steak", "grill", "ground", "freezer", "premium", "share", "bulk", "gift"];
+export const KIND_LABEL: Record<Product["kind"], string> = {
+  family: "Family mix", steak: "Steaks / prime", grill: "Grill", ground: "Ground", freezer: "Freezer",
+  premium: "Premium", share: "Quarter / half / whole", bulk: "Restaurant / banquet", gift: "Gift",
+};
+export const AUDIENCES: Product["audience"] = ["family", "individual", "restaurant", "catering", "venue", "gift", "grocery"];
+export const PRACTICE_KEYS: Array<{ key: keyof Practice; label: string }> = [
+  { key: "pastureRaised", label: "Pasture raised" },
+  { key: "grassFed", label: "Grass-fed" },
+  { key: "grassFinished", label: "Grass-finished" },
+  { key: "rotationalGrazing", label: "Rotational grazing" },
+  { key: "noHormones", label: "No added hormones" },
+  { key: "noRoutineAntibiotics", label: "No routine antibiotics" },
+  { key: "organicCertified", label: "Organic certified" },
+];
+
+const num = (v: unknown, fallback: number) => (Number.isFinite(Number(v)) && Number(v) >= 0 ? Number(v) : fallback);
+const text = (v: unknown, max = 600) => String(v ?? "").slice(0, max);
 
 function cleanDrop(d: Partial<Drop>): Drop | null {
   if (!d || !d.id || !d.title || !SPECIES.some((s) => s.id === d.species)) return null;
-  const n = (v: unknown, fallback: number) => (Number.isFinite(Number(v)) && Number(v) >= 0 ? Number(v) : fallback);
   return {
     id: String(d.id),
-    title: String(d.title),
+    title: text(d.title, 120),
     species: d.species as Species,
     farmId: String(d.farmId || ""),
     processorId: String(d.processorId || ""),
     orderBy: String(d.orderBy || ""),
     pickupOn: String(d.pickupOn || ""),
     pickupIsEstimate: d.pickupIsEstimate !== false,
-    packagedLb: n(d.packagedLb, 465),
-    committedLb: n(d.committedLb, 0),
-    fillFloorLb: n(d.fillFloorLb, 350) || 350,
-    familyBoxesSold: n(d.familyBoxesSold, 0),
-    restaurantLb: n(d.restaurantLb, 0),
-    groceryLb: n(d.groceryLb, 0),
+    packagedLb: num(d.packagedLb, 465),
+    committedLb: num(d.committedLb, 0),
+    fillFloorLb: num(d.fillFloorLb, 350) || 350,
+    familyBoxesSold: num(d.familyBoxesSold, 0),
+    restaurantLb: num(d.restaurantLb, 0),
+    groceryLb: num(d.groceryLb, 0),
     status: DROP_STATUSES.includes(d.status as Drop["status"]) ? (d.status as Drop["status"]) : "filling",
-    remainingBoxes: n(d.remainingBoxes, 0),
-    ageDays: n(d.ageDays, 14),
-    cutPackDays: n(d.cutPackDays, 7),
+    remainingBoxes: num(d.remainingBoxes, 0),
+    ageDays: num(d.ageDays, 14),
+    cutPackDays: num(d.cutPackDays, 7),
   };
+}
+
+function cleanProduct(p: Partial<Product>): Product | null {
+  if (!p || !p.id || !p.name || !SPECIES.some((s) => s.id === p.species)) return null;
+  const audience = (Array.isArray(p.audience) ? p.audience : []).filter((a) => AUDIENCES.includes(a));
+  return {
+    id: text(p.id, 40),
+    name: text(p.name, 80),
+    species: p.species as Species,
+    estLb: num(p.estLb, 0),
+    kind: PRODUCT_KINDS.includes(p.kind as Product["kind"]) ? (p.kind as Product["kind"]) : "family",
+    audience: audience.length ? audience : ["family"],
+    pounds: text(p.pounds, 80),
+    price: num(p.price, 0),
+    priceNote: text(p.priceNote, 200),
+    blurb: text(p.blurb, 300),
+    contents: (Array.isArray(p.contents) ? p.contents : []).map((c) => text(c, 80)).filter(Boolean).slice(0, 12),
+  };
+}
+
+function cleanFarm(f: Partial<Farm>): Farm | null {
+  if (!f || !f.id || !f.name) return null;
+  const pr = (f.practices || {}) as Partial<Practice>;
+  return {
+    id: text(f.id, 40),
+    name: text(f.name, 120),
+    area: text(f.area, 120),
+    milesFromVidalia: num(f.milesFromVidalia, 0),
+    story: text(f.story, 1200),
+    practices: {
+      grassFed: Boolean(pr.grassFed), grassFinished: Boolean(pr.grassFinished), pastureRaised: Boolean(pr.pastureRaised),
+      rotationalGrazing: Boolean(pr.rotationalGrazing), organicCertified: Boolean(pr.organicCertified),
+      noRoutineAntibiotics: Boolean(pr.noRoutineAntibiotics), noHormones: Boolean(pr.noHormones),
+    },
+    animals: (Array.isArray(f.animals) ? f.animals : []).map((a) => text(a, 40)).filter(Boolean),
+    processorId: text(f.processorId, 40),
+    confirmed: Boolean(f.confirmed),
+  };
+}
+
+function cleanProcessor(p: Partial<Processor>): Processor | null {
+  if (!p || !p.id || !p.name) return null;
+  return {
+    id: text(p.id, 40),
+    name: text(p.name, 120),
+    city: text(p.city, 120),
+    inspection: text(p.inspection, 160),
+    species: (Array.isArray(p.species) ? p.species : []).map((a) => text(a, 40)).filter(Boolean),
+    pickup: p.pickup !== false,
+    holdFrozen: Boolean(p.holdFrozen),
+    notes: text(p.notes, 800),
+    confirmed: Boolean(p.confirmed),
+  };
+}
+
+/** The code's list with the desk's copies on top: same id replaces, new id is added at the end. */
+function mergeById<T extends { id: string }>(base: T[], extra: unknown, clean: (v: Partial<T>) => T | null): T[] {
+  const mine = (Array.isArray(extra) ? extra : []).map((v) => clean(v as Partial<T>)).filter((v): v is T => Boolean(v));
+  const byId = new Map(mine.map((v) => [v.id, v]));
+  return [...base.map((b) => byId.get(b.id) || b), ...mine.filter((v) => !base.some((b) => b.id === v.id))];
 }
 
 /** The code's catalog with the desk's changes on top. `products` leaves out hidden ones. */
 export function withOverlay(overlay?: CatalogOverlay | null) {
   const prices = overlay?.prices || {};
-  const allProducts = PRODUCTS.map((p) => {
+  const allProducts = mergeById(PRODUCTS, overlay?.products, cleanProduct).map((p) => {
     const price = Number(prices[p.id]?.price);
     return prices[p.id]?.price !== undefined && Number.isFinite(price) && price >= 0 ? { ...p, price } : p;
   });
   const products = allProducts.filter((p) => !prices[p.id]?.hidden);
   const drops = Array.isArray(overlay?.drops) ? overlay.drops.map(cleanDrop).filter((d): d is Drop => Boolean(d)) : DROPS;
-  return { products, allProducts, drops };
+  const farms = mergeById(FARMS, overlay?.farms, cleanFarm);
+  const processors = mergeById(PROCESSORS, overlay?.processors, cleanProcessor);
+  return { products, allProducts, drops, farms, processors };
 }
