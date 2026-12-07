@@ -24,3 +24,6 @@ Education, calculators, nonbinding customer interest, rancher and host applicati
 
 ## Implementation gates
 Public discovery and interest collection first; actual commerce behind server-side compliance gates. Never infer approval from signup. No live payments or host rewards until owner confirms regulatory and contractual readiness.
+
+## Licensing research (December 6, 2026)
+See `docs/LICENSING.md`: the broker structure, the registrations it needs, where state-inspected meat can be sold, restaurants, and the questions still to put to the state.
