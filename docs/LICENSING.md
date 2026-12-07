@@ -6,7 +6,29 @@ state's answers in writing before the first paid order (see "Questions for the s
 Builds on `docs/MARKETPLACE-LAUNCH.md`. That document's gates stay in force: no orders, deposits or
 payouts until Lincoln confirms regulatory and contractual readiness.
 
-## The structure that works
+## The two ways to sell, in plain words
+
+There is no single "beef broker license". What the Club needs depends on what the family is buying.
+
+| | Path 1: buy the cuts | Path 2: buy a share of the animal |
+|---|---|---|
+| What the family buys | Packaged, labeled meat (a box, ground, steaks) | Part of a live animal, before it is killed |
+| How it is processed | Under inspection: an inspector checks every animal and the meat gets a stamp | "Custom": no inspector on each animal; the plant is processing it for its owners |
+| Stamp on the package | Georgia or USDA inspection mark | "Not for Sale" |
+| Who can eat it | Anyone. Can be sold to families, restaurants, stores | Only the owners, their household and guests. Never resold, never to a restaurant |
+| What the Club is | A **meat broker** | A **livestock broker** (it is helping sell live animals) |
+| What the Club must have | A registration with the Georgia Meat Inspection Section (a form) | A Georgia livestock dealer/broker license with a surety bond, and likely federal Packers and Stockyards registration, a bond and a separate bank account for ranchers' money |
+| Can it reach restaurants | Yes | No |
+
+"State-inspected" and "USDA-inspected" are both Path 1. The only difference is where the meat may be sold:
+state-inspected stays in Georgia; USDA-marked can cross state lines.
+
+**Recommendation: start with Path 1.** It serves families and restaurants with one registration, and
+McLemore's is already an inspected plant. Path 2 is legal, but it carries a bond and tighter rules, and one
+mistake (selling a share after slaughter, or passing the meat on) makes it illegal meat. Add it later if
+families ask for whole, half or quarter animals at a lower price per pound.
+
+## Path 1: the structure that works
 
 **The rancher keeps the animal and sells the meat. The Club finds the buyers and takes a commission.**
 
@@ -105,6 +127,10 @@ Selling a family a share of a live animal, processed custom-exempt, is a differe
 
 The inspected-meat brokerage above needs none of that. Leave shares off.
 
+One possible lighter version, **not confirmed**: the rancher sells the shares himself (ranchers marketing
+their own animals are outside the federal rules) and pays the Club a flat advertising fee instead of a
+commission. Whether Georgia still treats the Club as a livestock broker in that case is question 6 below.
+
 ## Money
 
 - Use Stripe Connect with each rancher as a connected account. The buyer pays the rancher; the Club's
@@ -129,12 +155,17 @@ Retail Food Program, RetailFoodInfo@agr.georgia.gov, 404-656-3627:
 5. What does the Mobile Meat Sales License cost, and does one license cover delivery to both homes and
    restaurants?
 
+Livestock licensing (Warehouse and Bonding, through the Department's main line):
+
+6. If a rancher sells shares of his own live animal to families and pays us a flat advertising fee, not a
+   commission, do we need the livestock dealer/broker license and bond? If we do, what bond amount?
+
 ## Order of work
 
 1. Entity, EIN, bank account.
 2. Calls already on the list: McLemore's and Semiema. Add: will McLemore's hold boxes and release them to
    named buyers, and would it apply for interstate shipment.
-3. File the Georgia meat broker registration and FSIS Form 5020-1. Send the five questions.
+3. File the Georgia meat broker registration and FSIS Form 5020-1. Send the questions.
 4. Written rancher agreement: rancher is seller, owns the animal through slaughter, signs raising claims,
    carries recall duty with the plant; Club's commission and payment timing.
 5. Stripe Connect, sales tax number, insurance.
