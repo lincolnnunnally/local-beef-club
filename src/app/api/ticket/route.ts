@@ -1,4 +1,4 @@
-import { productById } from "@/lib/catalog";
+import { liveCatalog } from "@/lib/live-catalog";
 import { fail, ok, readJson, str } from "@/lib/api";
 import { rpc } from "@/lib/db";
 import { publicUrl } from "@/lib/mail";
@@ -41,7 +41,8 @@ export async function POST(request: Request) {
         const result = await settle(id).catch(() => "skipped");
         if (result === "paid" || result === "already") ticket = (await rpc<Ticket | null>("lbc_ticket", { p_id: id, p_tok: k })) || ticket;
       }
-      return ok({ ticket, cardReady: Boolean(ticket.card_open && stripeReady() && serverKey()) });
+      const productName = (await liveCatalog()).allProducts.find((p) => p.id === ticket?.product_id)?.name || "";
+      return ok({ ticket, productName, cardReady: Boolean(ticket.card_open && stripeReady() && serverKey()) });
     }
 
     if (action === "confirm") {
@@ -56,7 +57,7 @@ export async function POST(request: Request) {
     if (action === "pay") {
       if (!stripeReady() || !serverKey()) return fail("Card payment is not open yet. Pay the rancher directly at pickup.", 409);
       const ctx = await rpc<PayCtx>("lbc_server_pay_ctx", { k: serverKey(), p_id: id, p_tok: k });
-      const product = productById(ctx.product_id);
+      const product = (await liveCatalog()).allProducts.find((p) => p.id === ctx.product_id);
       const back = `${publicUrl()}/ticket/${id}?k=${k}`;
       const session = await stripe<{ id: string; url: string }>(
         "POST",

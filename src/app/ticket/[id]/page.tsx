@@ -2,7 +2,6 @@
 
 import { useParams, useSearchParams } from "next/navigation";
 import { FormEvent, Suspense, useCallback, useEffect, useState } from "react";
-import { productById } from "@/lib/catalog";
 import { inspectionLabel, isPaid, money, type Ticket } from "@/lib/sales";
 
 // The buyer's own order: final price, who raised it, where it is cut, confirm, pay, pick up.
@@ -18,6 +17,7 @@ function TicketView() {
   const k = params.get("k") || "";
   const [ticket, setTicket] = useState<Ticket | null>(null);
   const [cardReady, setCardReady] = useState(false);
+  const [productName, setProductName] = useState("");
   const [error, setError] = useState("");
   const [gone, setGone] = useState("");
   const [busy, setBusy] = useState(false);
@@ -41,6 +41,7 @@ function TicketView() {
       const json = await post({ action: "get" });
       setTicket(json.ticket);
       setCardReady(Boolean(json.cardReady));
+      setProductName(String(json.productName || ""));
     } catch (err) {
       setGone(err instanceof Error ? err.message : "That link is not valid.");
     }
@@ -95,7 +96,6 @@ function TicketView() {
     );
   }
 
-  const product = productById(ticket.product_id);
   const paid = isPaid(ticket.pay_status);
   const cancelled = ticket.status === "cancelled";
   const step = cancelled ? "Cancelled" : ticket.picked_up_at ? "Picked up" : ticket.ready_at ? "Ready for pickup" : paid ? "Paid" : ticket.confirmed_at ? "Confirmed" : "Waiting for you to confirm";
@@ -110,7 +110,7 @@ function TicketView() {
       )}
       <div className="grid">
         <article className="card">
-          <h3>{product?.name || "Local beef"}{ticket.qty > 1 ? ` × ${ticket.qty}` : ""}</h3>
+          <h3>{productName || "Local beef"}{ticket.qty > 1 ? ` × ${ticket.qty}` : ""}</h3>
           <p style={{ fontSize: "1.6rem", margin: "4px 0" }}>{money(ticket.price_cents)}</p>
           <p>About {Math.round(Number(ticket.final_lb))} lb, packed frozen in {ticket.boxes} box{ticket.boxes === 1 ? "" : "es"}.</p>
           <p className="muted">This is the final price. There is nothing else to pay.</p>

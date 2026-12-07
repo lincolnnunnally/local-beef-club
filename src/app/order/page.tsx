@@ -2,7 +2,7 @@
 
 import { useSearchParams } from "next/navigation";
 import { FormEvent, Suspense, useState } from "react";
-import { PRODUCTS, SPECIES, productById, speciesLabel } from "@/lib/catalog";
+import { PRODUCTS, SPECIES, speciesLabel } from "@/lib/catalog";
 import { useCatalog } from "@/lib/use-catalog";
 
 function OrderForm() {
@@ -10,7 +10,7 @@ function OrderForm() {
   const [done, setDone] = useState<{ ticket: string; emailed: boolean } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [productId, setProductId] = useState(productById(params.get("product") || "")?.id || "family");
+  const [productId, setProductId] = useState(params.get("product") || "family");
   const catalog = useCatalog();
   const product = catalog.products.find((p) => p.id === productId) || catalog.products[0] || PRODUCTS[0];
   const drops = catalog.drops.filter((d) => d.species === product.species && d.status !== "closed");

@@ -1,9 +1,9 @@
-// Seller terms a rancher accepts on his private link. DRAFT until Lincoln approves them:
-// the database will not let a rancher link be sent, or the terms be accepted, until
-// "Seller terms approved" is ticked on the desk checklist. If the wording changes, change
+// Seller terms a rancher accepts on his private link. Approved by the owner on 2026-12-07
+// ("our best effort, we can change it later"); not reviewed by a lawyer. The database will not
+// let a rancher link be sent unless "Seller terms approved" is ticked on the desk. If the wording changes, change
 // the version so each acceptance shows which text was agreed to.
 
-export const TERMS_VERSION = "draft-2026-12-07";
+export const TERMS_VERSION = "2026-12-07";
 
 export const SELLER_TERMS: Array<{ title: string; text: string }> = [
   {

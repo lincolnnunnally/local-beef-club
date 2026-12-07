@@ -1,7 +1,9 @@
 -- What is for sale, and each rancher's deal, set from the desk instead of in code.
 --
 -- lbc_settings.catalog is an overlay on src/lib/catalog.ts:
---   { "prices": { "<productId>": { "price": 199, "hidden": false } }, "drops": [ ...Drop ] }
+--   { "prices": { "<productId>": { "price": 199, "hidden": false } }, "drops": [ ...Drop ],
+--     "products": [ ...Product ], "farms": [ ...Farm ], "processors": [ ...Processor ] }
+-- products, farms and processors: same id as one in the code replaces it, a new id is added.
 -- A missing key means "use what the code says". When "drops" is present it replaces the code's list.
 
 create table if not exists public.lbc_settings (
@@ -22,8 +24,11 @@ create or replace function public.lbc_desk_catalog(tok text, p jsonb)
 returns boolean language plpgsql security definer set search_path = '' as $$
 begin
   if not public.lbc_desk_ok(tok) then raise exception 'Desk session expired. Sign in again.'; end if;
-  if p is null or jsonb_typeof(p) <> 'object' or length(p::text) > 40000 then raise exception 'That is not a valid catalog.'; end if;
+  if p is null or jsonb_typeof(p) <> 'object' or length(p::text) > 200000 then raise exception 'That is not a valid catalog.'; end if;
   if p ? 'drops' and jsonb_typeof(p -> 'drops') <> 'array' then raise exception 'Drops must be a list.'; end if;
+  if p ? 'products' and jsonb_typeof(p -> 'products') <> 'array' then raise exception 'Products must be a list.'; end if;
+  if p ? 'farms' and jsonb_typeof(p -> 'farms') <> 'array' then raise exception 'Farms must be a list.'; end if;
+  if p ? 'processors' and jsonb_typeof(p -> 'processors') <> 'array' then raise exception 'Plants must be a list.'; end if;
   if p ? 'prices' and jsonb_typeof(p -> 'prices') <> 'object' then raise exception 'Prices must be a table.'; end if;
   insert into public.lbc_settings (key, value) values ('catalog', p)
   on conflict (key) do update set value = excluded.value, updated_at = now();

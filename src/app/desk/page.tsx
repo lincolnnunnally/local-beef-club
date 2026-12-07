@@ -1,7 +1,7 @@
 "use client";
 
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
-import { PRODUCTS, speciesLabel, withOverlay, type CatalogOverlay } from "@/lib/catalog";
+import { speciesLabel, withOverlay, type CatalogOverlay } from "@/lib/catalog";
 import {
   FARMER_STATUSES,
   FULFILLMENT_LABEL,
@@ -54,6 +54,8 @@ export default function DeskPage() {
       paymentsOpen: Boolean(json.payments_open),
       catalog: json.catalog || {},
       drops: withOverlay(json.catalog).drops,
+      products: withOverlay(json.catalog).allProducts,
+      processors: withOverlay(json.catalog).processors,
       defaultFeeBps: Number(json.defaultFeeBps) || 1000,
     });
   }, []);
@@ -146,6 +148,7 @@ export default function DeskPage() {
   }
 
   const DROPS = data.drops;
+  const PRODUCTS = data.products;
   const waitlist = orders.filter((o) => !o.drop_id);
   const waitBySpecies = waitlist.reduce<Record<string, number>>((m, o) => ({ ...m, [o.species]: (m[o.species] || 0) + 1 }), {});
   const emails = Array.from(new Set(orders.map((o) => o.email))).join(", ");
