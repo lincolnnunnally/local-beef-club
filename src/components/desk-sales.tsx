@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { FormEvent, useState } from "react";
-import { DROPS, PRODUCTS } from "@/lib/catalog";
+import { PRODUCTS, type Drop } from "@/lib/catalog";
 import type { Farmer, Reservation } from "@/lib/orders";
 import { GATES, inspectionLabel, isPaid, money, type Gates, type Lot } from "@/lib/sales";
 
@@ -16,6 +16,8 @@ export type SalesData = {
   gates: Gates;
   ordersOpen: boolean;
   paymentsOpen: boolean;
+  drops: Drop[];
+  defaultFeeBps: number;
 };
 
 type Props = {
@@ -106,6 +108,7 @@ export function DeskSales({ data, post, reload }: Props) {
   const sellers = data.farmers.filter((f) => f.status !== "declined");
   const live = data.reservations.filter((o) => o.status !== "cancelled");
   const termsOk = Boolean(data.gates.seller_terms?.done);
+  const DROPS = data.drops;
   const lotLabel = (l: Lot) => {
     const f = data.farmers.find((x) => x.id === l.farmer_id);
     return `${l.id} · ${f?.farm_name || f?.name || "rancher"}${l.animal_tag ? ` · tag ${l.animal_tag}` : ""}`;
@@ -152,15 +155,34 @@ export function DeskSales({ data, post, reload }: Props) {
 
       <section className="section">
         <h2>Ranchers as sellers</h2>
+        <p className="muted">
+          A rancher gets on this list by filling in the form at /sell. You can fill it in for him:{" "}
+          <Link href="/sell" style={{ textDecoration: "underline" }}>add a rancher</Link>. Then write down the deal you reached, send him his link, and he accepts the terms there.
+        </p>
         {!sellers.length ? (
-          <p className="muted">No ranchers yet. They sign up at /sell.</p>
+          <p className="muted">No ranchers yet.</p>
         ) : (
           <table className="table">
-            <thead><tr><th>Rancher</th><th>Seller terms</th><th>Card payments</th><th>Private link</th></tr></thead>
+            <thead><tr><th>Rancher</th><th>The deal</th><th>Seller terms</th><th>Card payments</th><th>Private link</th></tr></thead>
             <tbody>
               {sellers.map((f) => (
                 <tr key={f.id}>
                   <td>{f.farm_name || f.name}<br /><span className="muted">{f.address || "No mailing address yet"}</span></td>
+                  <td>
+                    <form
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        const d = new FormData(e.currentTarget);
+                        run({ action: "deal", id: f.id, percent: d.get("percent"), note: d.get("note") }, () => `Deal saved for ${f.farm_name || f.name}. He sees it on his page.`);
+                      }}
+                    >
+                      <label style={{ margin: 0, fontSize: ".85rem" }}>Club commission %
+                        <input name="percent" type="number" min="0" max="30" step="0.5" defaultValue={f.fee_bps !== null && f.fee_bps !== undefined ? f.fee_bps / 100 : ""} placeholder={`${data.defaultFeeBps / 100} unless set`} />
+                      </label>
+                      <textarea name="note" defaultValue={f.deal_note || ""} placeholder="What you agreed: his price per pound or per animal, who pays the plant, when he is paid" style={{ marginTop: 6, minHeight: 70, minWidth: 220 }} />
+                      <button className="btn ghost" type="submit" disabled={busy} style={{ marginTop: 6 }}>Save deal</button>
+                    </form>
+                  </td>
                   <td>{f.agreed_at ? `Accepted by ${f.agreed_name} on ${new Date(f.agreed_at).toLocaleDateString()}` : "Not accepted"}</td>
                   <td>{f.stripe_ready ? "Connected" : f.stripe_account_id ? "Started, not finished" : "Not connected"}</td>
                   <td>
@@ -247,6 +269,10 @@ export function DeskSales({ data, post, reload }: Props) {
         <div className="row" style={{ marginTop: 0, marginBottom: 12 }}>
           <button className="btn ghost" type="button" onClick={download}>Download sale records (CSV)</button>
         </div>
+        <p className="muted">
+          A customer gets on this list by reserving at /order. For someone who called or stopped you in town, fill it in for them:{" "}
+          <Link href="/order" style={{ textDecoration: "underline" }}>add an order for a customer</Link>.
+        </p>
         <p className="muted">The file has what a meat broker must keep for each sale: product, weight, boxes, buyer and seller with addresses, plant, how it left and when.</p>
         {!live.length ? (
           <p className="muted">No reservations yet.</p>

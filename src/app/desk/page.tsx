@@ -1,7 +1,7 @@
 "use client";
 
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
-import { DROPS, PRODUCTS, speciesLabel } from "@/lib/catalog";
+import { PRODUCTS, speciesLabel, withOverlay, type CatalogOverlay } from "@/lib/catalog";
 import {
   FARMER_STATUSES,
   FULFILLMENT_LABEL,
@@ -10,9 +10,10 @@ import {
   type Reservation,
 } from "@/lib/orders";
 import { CLOCK } from "@/lib/timing";
+import { DeskCatalog } from "@/components/desk-catalog";
 import { DeskSales, type SalesData } from "@/components/desk-sales";
 
-type DeskData = SalesData;
+type DeskData = SalesData & { catalog: CatalogOverlay };
 
 async function deskPost(body: Record<string, unknown>) {
   const res = await fetch("/api/desk", {
@@ -51,6 +52,9 @@ export default function DeskPage() {
       gates: json.gates || {},
       ordersOpen: Boolean(json.orders_open),
       paymentsOpen: Boolean(json.payments_open),
+      catalog: json.catalog || {},
+      drops: withOverlay(json.catalog).drops,
+      defaultFeeBps: Number(json.defaultFeeBps) || 1000,
     });
   }, []);
 
@@ -141,6 +145,7 @@ export default function DeskPage() {
     );
   }
 
+  const DROPS = data.drops;
   const waitlist = orders.filter((o) => !o.drop_id);
   const waitBySpecies = waitlist.reduce<Record<string, number>>((m, o) => ({ ...m, [o.species]: (m[o.species] || 0) + 1 }), {});
   const emails = Array.from(new Set(orders.map((o) => o.email))).join(", ");
@@ -199,6 +204,7 @@ export default function DeskPage() {
           <p>~{econ.boxes} family boxes · revenue ${econ.revenue.toFixed(0)} · profit ${econ.profit.toFixed(0)}</p>
         </article>
       </div>
+      <DeskCatalog overlay={data.catalog} post={deskPost} reload={load} />
       <DeskSales data={data} post={deskPost} reload={load} />
       <section className="section">
         <h2>Reservations</h2>

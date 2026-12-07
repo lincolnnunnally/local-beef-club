@@ -21,6 +21,7 @@ type PayCtx = {
   final_lb: number;
   account: string;
   seller: string;
+  fee_bps: number | null;
 };
 
 export async function POST(request: Request) {
@@ -68,7 +69,7 @@ export async function POST(request: Request) {
           "line_items[0][price_data][currency]": "usd",
           "line_items[0][price_data][unit_amount]": ctx.price_cents,
           "line_items[0][price_data][product_data][name]": `${product?.name || "Local beef"}${ctx.qty > 1 ? ` × ${ctx.qty}` : ""}, about ${Math.round(Number(ctx.final_lb))} lb, from ${ctx.seller}`,
-          "payment_intent_data[application_fee_amount]": feeFor(ctx.price_cents),
+          "payment_intent_data[application_fee_amount]": feeFor(ctx.price_cents, ctx.fee_bps),
           "payment_intent_data[description]": `Local Beef Club ${id}`,
           "metadata[ticket]": id,
           success_url: `${back}&paid=1`,

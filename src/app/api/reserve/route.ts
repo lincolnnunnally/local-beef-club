@@ -1,4 +1,5 @@
-import { DROPS, productById, speciesLabel } from "@/lib/catalog";
+import { speciesLabel } from "@/lib/catalog";
+import { liveCatalog } from "@/lib/live-catalog";
 import { fail, ok, readJson, str } from "@/lib/api";
 import { rpc } from "@/lib/db";
 import { alertRecipients, publicUrl, sendEmail } from "@/lib/mail";
@@ -16,12 +17,13 @@ export async function POST(request: Request) {
   // Hidden field a person never fills; bots usually do.
   if (str(body.company)) return ok({ ticket: "LBC-THANKS" });
 
-  const product = productById(str(body.productId));
+  const { products, drops: DROPS } = await liveCatalog();
+  const product = products.find((p) => p.id === str(body.productId));
   if (!product) return fail("Choose what you want.");
 
   // A drop has to be for the same animal. Blank means "the next one" (interest list).
   const dropId = str(body.dropId);
-  const drop = dropId ? DROPS.find((d) => d.id === dropId && d.species === product.species) : undefined;
+  const drop = dropId ? DROPS.find((d) => d.id === dropId && d.species === product.species && d.status !== "closed") : undefined;
   if (dropId && !drop) return fail("That drop is not for this product. Pick another drop or the interest list.");
 
   const qty = Math.max(1, Math.min(500, Math.floor(Number(body.qty) || 1)));

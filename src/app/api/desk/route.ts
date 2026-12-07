@@ -3,18 +3,20 @@ import { DESK_COOKIE, deskToken, fail, ok, readJson, str } from "@/lib/api";
 import { rpc } from "@/lib/db";
 import { publicUrl, sendEmail } from "@/lib/mail";
 import { money } from "@/lib/sales";
+import { catalogOverlay } from "@/lib/live-catalog";
+import { feeBps } from "@/lib/stripe";
 
 export const dynamic = "force-dynamic";
 
 // GET: everything the desk shows. POST { action }: login | logout | update | password,
-// and for the sale itself: gate | lot | farmer-link | quote | paid-offline | pickup.
+// and for the sale itself: gate | lot | farmer-link | quote | paid-offline | pickup | catalog | deal.
 
 export async function GET() {
   const tok = await deskToken();
   if (!tok) return fail("Sign in to the desk.", 401);
   try {
     const data = await rpc<{ reservations: unknown[]; farmers: unknown[] }>("lbc_desk_data", { tok });
-    return ok(data);
+    return ok({ ...data, catalog: await catalogOverlay(), defaultFeeBps: feeBps() });
   } catch (err) {
     return fail(err instanceof Error ? err.message : "Could not load the desk.", 401);
   }
@@ -73,6 +75,15 @@ export async function POST(request: Request) {
           ].join("\n"),
         });
       }
+      return ok();
+    }
+    if (action === "catalog") {
+      await rpc("lbc_desk_catalog", { tok, p: body.catalog || {} });
+      return ok();
+    }
+    if (action === "deal") {
+      const pct = str(body.percent);
+      await rpc("lbc_desk_deal", { tok, farmer_id: str(body.id), p_bps: pct === "" ? null : Math.round(Number(pct) * 100), p_note: str(body.note) });
       return ok();
     }
     if (action === "gate") {

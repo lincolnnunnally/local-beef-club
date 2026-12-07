@@ -79,4 +79,7 @@ export type Farmer = {
   terms_version: string | null;
   stripe_account_id: string | null;
   stripe_ready: boolean;
+  fee_bps: number | null;
+  deal_note: string | null;
+  deal_at: string | null;
 };

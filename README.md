@@ -70,6 +70,18 @@ Tested end to end on 2026-12-07 with test rows, paying "directly to the rancher"
 run against Stripe** (there is no key yet). Before opening it, run it with Stripe test keys on a preview
 deployment. Never make a live payment to test.
 
+## Running it from the desk (no code change)
+
+- **What is for sale**: the price shown for each box, whether it is on the site, and the drops (dates, pounds,
+  status) are set on the desk and saved as an overlay on `src/lib/catalog.ts`
+  (`db/migrations/20261207b_lbc_catalog.sql`). The shop, order form and drops page read it.
+- **A rancher's deal**: commission percent and a note of what was agreed, per rancher. He sees it on his
+  private page before accepting the terms, and card payments take that percent.
+- **Adding a customer or a rancher by hand**: fill in `/order` or `/sell` for them (linked from the desk).
+- Still in code: new products, and public farm and plant profiles (nothing is published about a farm until
+  the rancher confirms it in writing).
+- Delivery is not offered or scheduled. Pickup is at the plant; delivering meat needs a license (`docs/LICENSING.md`).
+
 ## Running a drop
 
 Drops, farms, processors, and products live in `src/lib/catalog.ts`. To open a pork, chicken, or lamb drop,

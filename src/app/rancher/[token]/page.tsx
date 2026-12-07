@@ -16,6 +16,8 @@ type Rancher = {
   has_stripe: boolean;
   stripe_ready: boolean;
   card_open: boolean;
+  fee_bps: number | null;
+  deal_note: string | null;
 };
 
 export default function RancherPage() {
@@ -131,6 +133,15 @@ export default function RancherPage() {
             )}
           </article>
         </div>
+      )}
+
+      {(rancher.fee_bps !== null || rancher.deal_note) && (
+        <article className="card" style={{ marginBottom: 24, maxWidth: 720 }}>
+          <h3>What we agreed</h3>
+          {rancher.fee_bps !== null && <p>The Club's commission is {rancher.fee_bps / 100}% of each sale.</p>}
+          {rancher.deal_note && <p style={{ whiteSpace: "pre-wrap" }}>{rancher.deal_note}</p>}
+          <p className="muted">If this is not what we agreed, tell us before you accept.</p>
+        </article>
       )}
 
       <section>

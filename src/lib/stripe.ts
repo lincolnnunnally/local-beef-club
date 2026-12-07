@@ -20,8 +20,10 @@ export function feeBps() {
   return Number.isFinite(n) && n >= 0 && n <= 3000 ? Math.round(n) : 1000;
 }
 
-export function feeFor(cents: number) {
-  return Math.round((cents * feeBps()) / 10000);
+/** `bps` is the commission agreed with that rancher on the desk; without one the default applies. */
+export function feeFor(cents: number, bps?: number | null) {
+  const rate = typeof bps === "number" && bps >= 0 && bps <= 3000 ? bps : feeBps();
+  return Math.round((cents * rate) / 10000);
 }
 
 type Params = Record<string, string | number | boolean | undefined>;
