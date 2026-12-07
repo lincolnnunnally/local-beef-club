@@ -2,7 +2,8 @@
 
 import { useSearchParams } from "next/navigation";
 import { FormEvent, Suspense, useState } from "react";
-import { PRODUCTS, SPECIES, dropsFor, productById, speciesLabel } from "@/lib/catalog";
+import { PRODUCTS, SPECIES, productById, speciesLabel } from "@/lib/catalog";
+import { useCatalog } from "@/lib/use-catalog";
 
 function OrderForm() {
   const params = useSearchParams();
@@ -10,8 +11,9 @@ function OrderForm() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [productId, setProductId] = useState(productById(params.get("product") || "")?.id || "family");
-  const product = productById(productId) || PRODUCTS[0];
-  const drops = dropsFor(product.species);
+  const catalog = useCatalog();
+  const product = catalog.products.find((p) => p.id === productId) || catalog.products[0] || PRODUCTS[0];
+  const drops = catalog.drops.filter((d) => d.species === product.species && d.status !== "closed");
   const wantedDrop = params.get("drop") || "";
   const defaultDrop = drops.some((d) => d.id === wantedDrop) ? wantedDrop : drops[0]?.id || "";
 
@@ -21,11 +23,11 @@ function OrderForm() {
     setError("");
     const data = new FormData(e.currentTarget);
     const payload = {
+      productId: product.id,
       name: data.get("name"),
       email: data.get("email"),
       phone: data.get("phone"),
       role: data.get("role"),
-      productId,
       dropId: data.get("dropId") || "",
       qty: Number(data.get("qty") || 1),
       bulkLb: Number(data.get("bulkLb") || 0),
@@ -94,10 +96,10 @@ function OrderForm() {
         </label>
         <label>
           What I want
-          <select name="productId" value={productId} onChange={(e) => setProductId(e.target.value)}>
+          <select name="productId" value={product.id} onChange={(e) => setProductId(e.target.value)}>
             {SPECIES.map((sp) => (
               <optgroup key={sp.id} label={sp.label}>
-                {PRODUCTS.filter((p) => p.species === sp.id).map((p) => (
+                {catalog.products.filter((p) => p.species === sp.id).map((p) => (
                   <option key={p.id} value={p.id}>{p.name}{p.price ? ` · $${p.price}` : p.estLb ? " · interest list" : " · quoted"}</option>
                 ))}
               </optgroup>
@@ -106,7 +108,7 @@ function OrderForm() {
         </label>
         <label>
           Which drop
-          <select name="dropId" key={product.species} defaultValue={defaultDrop}>
+          <select name="dropId" key={`${product.species}-${drops.map((d) => d.id).join(",")}`} defaultValue={defaultDrop}>
             {drops.map((d) => (
               <option key={d.id} value={d.id}>{d.title} · target {d.pickupOn}</option>
             ))}
@@ -122,7 +124,7 @@ function OrderForm() {
           <select name="fulfillment" defaultValue="processor-pickup">
             <option value="processor-pickup">{product.species === "beef" ? "Pick up at McLemore’s when ready" : "Pick up at the processor when ready"}</option>
             <option value="processor-hold">Hold frozen at the processor</option>
-            <option value="local-delivery">Ask for a short Vidalia-area run</option>
+            <option value="local-delivery">Ask about delivery (not offered yet; we will tell you if it opens)</option>
           </select>
         </label>
         <label className="muted">

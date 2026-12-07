@@ -3,19 +3,21 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useMemo, useState } from "react";
-import { PRODUCTS, SPECIES, priceLabel } from "@/lib/catalog";
+import { SPECIES, priceLabel } from "@/lib/catalog";
+import { useCatalog } from "@/lib/use-catalog";
 
 function Shop() {
   const params = useSearchParams();
   const [species, setSpecies] = useState(SPECIES.some((s) => s.id === params.get("species")) ? String(params.get("species")) : "all");
   const [kind, setKind] = useState("all");
   const [audience, setAudience] = useState("all");
+  const { products } = useCatalog();
   const items = useMemo(
     () =>
-      PRODUCTS.filter((p) => (species === "all" ? true : p.species === species))
+      products.filter((p) => (species === "all" ? true : p.species === species))
         .filter((p) => (kind === "all" ? true : p.kind === kind))
         .filter((p) => (audience === "all" ? true : p.audience.includes(audience as never))),
-    [species, kind, audience]
+    [products, species, kind, audience]
   );
 
   return (

@@ -386,3 +386,51 @@ export function practiceLabels(p: Practice) {
   else out.push("Not organic-certified");
   return out;
 }
+
+/**
+ * What the desk has changed without a code change (db/migrations/20261207b_lbc_catalog.sql):
+ * a price per product, whether it is shown, and the list of drops.
+ */
+export type CatalogOverlay = {
+  prices?: Record<string, { price?: number; hidden?: boolean }>;
+  drops?: Drop[];
+};
+
+export const DROP_STATUSES: Drop["status"][] = ["open", "filling", "harvest-set", "aging", "ready", "closed"];
+
+function cleanDrop(d: Partial<Drop>): Drop | null {
+  if (!d || !d.id || !d.title || !SPECIES.some((s) => s.id === d.species)) return null;
+  const n = (v: unknown, fallback: number) => (Number.isFinite(Number(v)) && Number(v) >= 0 ? Number(v) : fallback);
+  return {
+    id: String(d.id),
+    title: String(d.title),
+    species: d.species as Species,
+    farmId: String(d.farmId || ""),
+    processorId: String(d.processorId || ""),
+    orderBy: String(d.orderBy || ""),
+    pickupOn: String(d.pickupOn || ""),
+    pickupIsEstimate: d.pickupIsEstimate !== false,
+    packagedLb: n(d.packagedLb, 465),
+    committedLb: n(d.committedLb, 0),
+    fillFloorLb: n(d.fillFloorLb, 350) || 350,
+    familyBoxesSold: n(d.familyBoxesSold, 0),
+    restaurantLb: n(d.restaurantLb, 0),
+    groceryLb: n(d.groceryLb, 0),
+    status: DROP_STATUSES.includes(d.status as Drop["status"]) ? (d.status as Drop["status"]) : "filling",
+    remainingBoxes: n(d.remainingBoxes, 0),
+    ageDays: n(d.ageDays, 14),
+    cutPackDays: n(d.cutPackDays, 7),
+  };
+}
+
+/** The code's catalog with the desk's changes on top. `products` leaves out hidden ones. */
+export function withOverlay(overlay?: CatalogOverlay | null) {
+  const prices = overlay?.prices || {};
+  const allProducts = PRODUCTS.map((p) => {
+    const price = Number(prices[p.id]?.price);
+    return prices[p.id]?.price !== undefined && Number.isFinite(price) && price >= 0 ? { ...p, price } : p;
+  });
+  const products = allProducts.filter((p) => !prices[p.id]?.hidden);
+  const drops = Array.isArray(overlay?.drops) ? overlay.drops.map(cleanDrop).filter((d): d is Drop => Boolean(d)) : DROPS;
+  return { products, allProducts, drops };
+}

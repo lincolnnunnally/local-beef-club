@@ -1,12 +1,15 @@
 import Link from "next/link";
-import { DROPS, SPECIES, farmById, processorById } from "@/lib/catalog";
+import { SPECIES, farmById, processorById } from "@/lib/catalog";
+import { liveCatalog } from "@/lib/live-catalog";
 import { publicCounts } from "@/lib/db";
 import { CLOCK, readyCopy } from "@/lib/timing";
 
-export const revalidate = 30;
+// Always fresh: the desk changes drops, and a cached page kept showing the old list.
+export const dynamic = "force-dynamic";
 
 export default async function DropsPage() {
   const counts = await publicCounts();
+  const { drops: DROPS } = await liveCatalog();
   const openSpecies = new Set(DROPS.filter((d) => d.status !== "closed").map((d) => d.species));
   return (
     <main className="section">
@@ -24,7 +27,7 @@ export default async function DropsPage() {
           <article className="card" key={d.id} style={{ marginBottom: 16 }}>
             <p className="eyebrow">{d.status}</p>
             <h2>{d.title}</h2>
-            <p>Raised at {farm?.name}. Cut and frozen at {proc?.name}.</p>
+            {(farm || proc) && <p>{farm ? `Raised at ${farm.name}. ` : ""}{proc ? `Cut and frozen at ${proc.name}.` : ""}</p>}
             <p>
               Target ready date <strong>{d.pickupOn}</strong>
               {d.pickupIsEstimate ? " — estimate until the floor is hit." : "."}
