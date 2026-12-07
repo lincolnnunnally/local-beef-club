@@ -67,3 +67,9 @@ textarea { min-height: 90px; }
   .nav { position: static; }
   .table { display: block; overflow-x: auto; }
 }
+@media print {
+  html, body { background: #fff; color: #000; }
+  .nav, .footer, .no-print { display: none; }
+  .sheet .muted, .sheet .eyebrow { color: #333; }
+  .sheet .table th, .sheet .table td { border-bottom: 1px solid #999; }
+}

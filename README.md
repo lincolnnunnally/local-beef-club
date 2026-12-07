@@ -41,6 +41,35 @@ Env on Vercel: `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `RESEND_API_KEY` (sen
 `RESEND_FROM`, `APP_PUBLIC_URL`. Optional `LBC_ALERT_EMAILS` (comma-separated) to get an email for every
 new reservation and farm sign-up.
 
+## The sale (built December 7, 2026; switched off until the desk checklist is ticked)
+
+The Club is a broker: the rancher sells, the buyer picks up at the inspected plant, the Club takes orders,
+keeps the records and earns a commission. See `docs/LICENSING.md`. The steps:
+
+1. **Checklist** on the desk ("Before the first sale"). Five items open orders (broker registration filed,
+   Food Safety's answer, business and bank, seller terms approved, plant confirmed); a sixth opens card
+   payment. The database enforces them: with a box unticked the functions refuse, whatever the page shows.
+2. **Rancher** gets a private link (`/rancher/<token>`), accepts the seller terms (`src/lib/terms.ts`) with
+   name and mailing address, and can connect a Stripe account of his own.
+3. **Lot**: one per animal (rancher, plant, establishment number, inspection, dates). Every sale points at its lot.
+4. **Final price**: the desk sets price, pounds and boxes on a reservation; the buyer is emailed a private
+   link (`/ticket/<id>?k=<token>`), sees seller, plant and price, gives an address and confirms.
+   A Georgia state-inspected lot can only be confirmed with a Georgia address.
+5. **Payment**: by card through Stripe Connect (a direct charge on the rancher's account, the Club's
+   commission taken as the application fee, `LBC_FEE_BPS`, default 1000 = 10%), or the buyer pays the
+   rancher directly and the desk records it. The Club never holds the buyer's money.
+6. **Pickup**: desk marks ready (buyer is emailed), prints a pickup sheet per lot for the plant, marks picked up.
+7. **Records**: "Download sale records (CSV)" on the desk has what a meat broker keeps (9 CFR 320.1).
+
+Schema: `db/migrations/20261207_lbc_sales.sql`. Extra env: `LBC_SERVER_KEY` (set; lets the server record card
+payments), and, only when Stripe is decided, `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET`
+(webhook URL `/api/stripe/webhook`, events `checkout.session.completed` and
+`checkout.session.async_payment_succeeded`, on connected accounts).
+
+Tested end to end on 2026-12-07 with test rows, paying "directly to the rancher". **The card path has never
+run against Stripe** (there is no key yet). Before opening it, run it with Stripe test keys on a preview
+deployment. Never make a live payment to test.
+
 ## Running a drop
 
 Drops, farms, processors, and products live in `src/lib/catalog.ts`. To open a pork, chicken, or lamb drop,
@@ -48,4 +77,4 @@ add a `Drop` with that `species`; the order form offers it automatically and the
 
 ## What is not live yet
 
-Card charges (deposits need a Stripe decision). Real inventory against a hanging carcass. Confirmed farm practices and processor prices.
+Orders and payment are built but closed (see "The sale"). Card payment also needs a Stripe account and has not been run against Stripe. Live-animal shares stay off (they need a Georgia livestock dealer license). Real inventory against a hanging carcass. Confirmed farm practices and processor prices.

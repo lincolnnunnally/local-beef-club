@@ -2,7 +2,7 @@
 
 export const CLOCK = {
   fillFloorLb: 350,
-  fillFloorNote: "We do not harvest on one eighth. The steer moves when reserved pounds hit the floor — or we buy the rest ourselves.",
+  fillFloorNote: "We do not harvest on one eighth. The steer moves when reserved pounds hit the floor. If a drop does not fill, the date moves or the rancher decides whether to go ahead. The Club never buys meat.",
   ageDays: 14,
   cutPackFreezeDays: 7,
   holdGraceDays: 10,

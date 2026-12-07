@@ -216,8 +216,8 @@ export const PRODUCTS: Product[] = [
     audience: ["family"],
     pounds: "About 100–120 lb",
     price: 875,
-    priceNote: "Deposit now, balance before pickup.",
-    blurb: "A real share of one animal. You get the mix that quarter produces.",
+    priceNote: "Target. Final price set per drop. Nothing is paid until you confirm it.",
+    blurb: "A quarter's worth of inspected, packed beef from one animal. You get the mix that quarter produces.",
     contents: ["Assorted cuts from one quarter"],
   },
   {
@@ -229,8 +229,8 @@ export const PRODUCTS: Product[] = [
     audience: ["family"],
     pounds: "About 200–240 lb",
     price: 1650,
-    priceNote: "Deposit now, balance before pickup.",
-    blurb: "Serious freezer space. Best price per pound on the board.",
+    priceNote: "Target. Final price set per drop. Nothing is paid until you confirm it.",
+    blurb: "Serious freezer space. Inspected and packed, best price per pound on the board.",
     contents: ["Assorted cuts from one half"],
   },
   {
@@ -243,8 +243,8 @@ export const PRODUCTS: Product[] = [
     pounds: "About 430–475 lb packaged",
     price: 3100,
     priceNote: "Quoted per animal.",
-    blurb: "You take the steer. We still coordinate the processor.",
-    contents: ["The animal"],
+    blurb: "All the inspected, packed beef from one steer. We coordinate the plant.",
+    contents: ["All the cuts from one animal"],
   },
   {
     id: "bulk",

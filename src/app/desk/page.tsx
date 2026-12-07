@@ -10,8 +10,9 @@ import {
   type Reservation,
 } from "@/lib/orders";
 import { CLOCK } from "@/lib/timing";
+import { DeskSales, type SalesData } from "@/components/desk-sales";
 
-type DeskData = { reservations: Reservation[]; farmers: Farmer[] };
+type DeskData = SalesData;
 
 async function deskPost(body: Record<string, unknown>) {
   const res = await fetch("/api/desk", {
@@ -43,7 +44,14 @@ export default function DeskPage() {
       return;
     }
     setSignedOut(false);
-    setData({ reservations: json.reservations || [], farmers: json.farmers || [] });
+    setData({
+      reservations: json.reservations || [],
+      farmers: json.farmers || [],
+      lots: json.lots || [],
+      gates: json.gates || {},
+      ordersOpen: Boolean(json.orders_open),
+      paymentsOpen: Boolean(json.payments_open),
+    });
   }, []);
 
   useEffect(() => {
@@ -61,10 +69,12 @@ export default function DeskPage() {
     }
   }
 
-  async function update(kind: "reservation" | "farmer", id: string, status: string, note: string) {
+  // `notify` is set only when a reservation is being moved to "ready", so the buyer hears once.
+  async function update(kind: "reservation" | "farmer", id: string, status: string, note: string, notify?: Reservation) {
     setError("");
     try {
-      await deskPost({ action: "update", kind, id, status, note });
+      const plant = notify ? data?.lots.find((l) => l.id === notify.lot_id)?.plant_name || "" : "";
+      await deskPost({ action: "update", kind, id, status, note, ...(notify ? { notifyEmail: notify.email, notifyName: notify.name, plant } : {}) });
       await load();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Update failed.");
@@ -189,6 +199,7 @@ export default function DeskPage() {
           <p>~{econ.boxes} family boxes · revenue ${econ.revenue.toFixed(0)} · profit ${econ.profit.toFixed(0)}</p>
         </article>
       </div>
+      <DeskSales data={data} post={deskPost} reload={load} />
       <section className="section">
         <h2>Reservations</h2>
         {!data.reservations.length ? (
@@ -217,7 +228,7 @@ export default function DeskPage() {
                     </td>
                     <td>{FULFILLMENT_LABEL[o.fulfillment] || o.fulfillment}</td>
                     <td>
-                      <select defaultValue={o.status} onChange={(e) => update("reservation", o.id, e.target.value, o.desk_note || "")}>
+                      <select defaultValue={o.status} onChange={(e) => update("reservation", o.id, e.target.value, o.desk_note || "", e.target.value === "ready" && o.status !== "ready" ? o : undefined)}>
                         {RESERVATION_STATUSES.map((st) => <option key={st} value={st}>{st}</option>)}
                       </select>
                       <input
