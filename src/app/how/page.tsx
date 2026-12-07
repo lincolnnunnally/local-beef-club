@@ -8,7 +8,7 @@ export default function HowPage() {
       <p className="lede">{readyCopy()}</p>
       <ol className="lede">
         <li>You reserve a box. No harvest yet.</li>
-        <li>The drop fills to {CLOCK.fillFloorLb} reserved pounds — families, kitchens, and grocery together — or we buy the rest.</li>
+        <li>The drop fills to {CLOCK.fillFloorLb} reserved pounds — families, kitchens, and grocery together. If it does not fill, the date moves or the rancher decides whether to go ahead.</li>
         <li>Harvest date is set. You get word: the clock started.</li>
         <li>About {CLOCK.ageDays} days aging, then {CLOCK.cutPackFreezeDays} days to cut, pack, freeze.</li>
         <li>Ready at McLemore’s. Pickup, hold ({CLOCK.holdGraceDays} days grace), or a short local run.</li>

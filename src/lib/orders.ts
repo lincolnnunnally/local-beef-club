@@ -36,6 +36,25 @@ export type Reservation = {
   notes: string | null;
   status: ReservationStatus;
   desk_note: string | null;
+  // The sale (db/migrations/20261207_lbc_sales.sql). Empty until the desk sets a final price.
+  lot_id: string | null;
+  price_cents: number | null;
+  final_lb: number | null;
+  boxes: number | null;
+  addr_street: string | null;
+  addr_city: string | null;
+  addr_state: string | null;
+  addr_zip: string | null;
+  quoted_at: string | null;
+  confirmed_at: string | null;
+  pay_status: "none" | "started" | "paid" | "offline";
+  pay_method: string | null;
+  paid_cents: number | null;
+  fee_cents: number | null;
+  paid_at: string | null;
+  ready_at: string | null;
+  picked_up_at: string | null;
+  picked_up_by: string | null;
 };
 
 /** Row as stored in lbc_farmers. */
@@ -54,4 +73,10 @@ export type Farmer = {
   notes: string | null;
   status: FarmerStatus;
   desk_note: string | null;
+  address: string | null;
+  agreed_at: string | null;
+  agreed_name: string | null;
+  terms_version: string | null;
+  stripe_account_id: string | null;
+  stripe_ready: boolean;
 };
