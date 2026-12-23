@@ -38,7 +38,7 @@ The app holds only the publishable key: tables have RLS on and no grants, and ev
 change the password from the desk.
 
 Env on Vercel: `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `RESEND_API_KEY` (send-only, emails.unitedundergod.org),
-`RESEND_FROM`, `APP_PUBLIC_URL`. Optional `LBC_ALERT_EMAILS` (comma-separated) to get an email for every
+`RESEND_FROM`, `APP_PUBLIC_URL`, `SHARED_EMAIL_KEY` (the shared email service, used first; the Resend key is the backup). Optional `LBC_ALERT_EMAILS` (comma-separated) to get an email for every
 new reservation and farm sign-up.
 
 ## The sale (built December 7, 2026; switched off until the desk checklist is ticked)
