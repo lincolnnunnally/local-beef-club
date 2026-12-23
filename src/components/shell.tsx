@@ -24,6 +24,10 @@ export function Shell({ children }: { children: React.ReactNode }) {
           Local Beef Club is the paid farm-to-table door. Plenty is the pantry.
           Meat stays at the inspected processor until pickup or a short local run —
           no club freezer truck required.
+          <span style={{ display: "flex", gap: 16, marginTop: 12 }}>
+            <Link href="/privacy">Privacy</Link>
+            <Link href="/terms">Terms</Link>
+          </span>
         </footer>
       </div>
     </>
