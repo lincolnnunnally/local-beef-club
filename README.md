@@ -78,7 +78,9 @@ deployment. Never make a live payment to test.
 - **A rancher's deal**: commission percent and a note of what was agreed, per rancher. He sees it on his
   private page before accepting the terms, and card payments take that percent.
 - **Adding a customer or a rancher by hand**: fill in `/order` or `/sell` for them (linked from the desk).
-- A farm profile says "confirmation still open" until "Confirmed by the rancher" is ticked. Tick only
+- A farm or plant shows as "not confirmed yet" on the Farms and Drops pages, and a farm's practices stay hidden,
+  until "Confirmed by the rancher" / "Confirmed by the plant" is ticked. A drop's ready date shows only once its
+  status is harvest-set or later, or "Ready date is an estimate" is unticked (`readyDate` in `catalog.ts`). Tick only
   practices the rancher has confirmed.
 - What to charge: `docs/PRICING.md` (research, 2026-12-07).
 - Delivery is not offered or scheduled. Pickup is at the plant; delivering meat needs a license (`docs/LICENSING.md`).

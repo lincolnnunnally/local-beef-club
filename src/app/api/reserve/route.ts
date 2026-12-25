@@ -1,4 +1,4 @@
-import { speciesLabel } from "@/lib/catalog";
+import { readyDate, speciesLabel } from "@/lib/catalog";
 import { liveCatalog } from "@/lib/live-catalog";
 import { fail, ok, readJson, str } from "@/lib/api";
 import { rpc } from "@/lib/db";
@@ -59,7 +59,7 @@ export async function POST(request: Request) {
 
   const what = `${product.name}${qty > 1 ? ` × ${qty}` : ""}`;
   const where = drop
-    ? `${drop.title}. Target ready date ${drop.pickupOn}, an estimate until the drop fills.`
+    ? `${drop.title}. ${readyDate(drop) ? `Ready date ${readyDate(drop)}${drop.pickupIsEstimate ? ", an estimate" : ""}.` : "The ready date is set when the drop fills."}`
     : `The ${speciesLabel(product.species).toLowerCase()} interest list. We will write when a farm and a drop date are set.`;
 
   const mail = await sendEmail({
@@ -68,7 +68,7 @@ export async function POST(request: Request) {
     text: [
       `Hi ${payload.name},`,
       "",
-      `You reserved ${what} with Local Beef Club. Ticket ${ticket}.`,
+      `You are on the Local Beef Club list for ${what}. Ticket ${ticket}.`,
       "",
       `Drop: ${where}`,
       `How you get it: ${FULFILLMENT_LABEL[fulfillment]}.`,

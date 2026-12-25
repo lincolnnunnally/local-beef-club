@@ -1,8 +1,11 @@
 import Link from "next/link";
-import { SPECIES } from "@/lib/catalog";
+import { SPECIES, readyDate } from "@/lib/catalog";
 import { liveCatalog } from "@/lib/live-catalog";
 import { publicCounts } from "@/lib/db";
 import { CLOCK, readyCopy } from "@/lib/timing";
+import { pageMeta } from "@/lib/page-meta";
+
+export const metadata = pageMeta("/drops", "Upcoming Local Beef Drops", "See how full the next local beef drop is and how the ready date gets set. Pork, chicken and lamb lists are open too.");
 
 // Always fresh: the desk changes drops, and a cached page kept showing the old list.
 export const dynamic = "force-dynamic";
@@ -27,21 +30,21 @@ export default async function DropsPage() {
           <article className="card" key={d.id} style={{ marginBottom: 16 }}>
             <p className="eyebrow">{d.status}</p>
             <h2>{d.title}</h2>
-            {(farm || proc) && <p>{farm ? `Raised at ${farm.name}. ` : ""}{proc ? `Cut and frozen at ${proc.name}.` : ""}</p>}
+            {farm && <p>{farm.confirmed ? `Raised at ${farm.name}.` : `Farm we hope to start with: ${farm.name} (not confirmed yet).`}</p>}
+            {proc && <p>{proc.confirmed ? `Cut and frozen at ${proc.name}.` : `Plant we hope to use: ${proc.name} (not confirmed yet).`}</p>}
             <p>
-              Target ready date <strong>{d.pickupOn}</strong>
-              {d.pickupIsEstimate ? " — estimate until the floor is hit." : "."}
+              {readyDate(d) ? <>Ready date <strong>{readyDate(d)}</strong>{d.pickupIsEstimate ? " (an estimate)." : "."}</> : <>Ready date: <strong>set when the drop fills.</strong></>}
             </p>
             <p>
               <span className={`dot ${harvestReady ? "green" : "yellow"}`} />
-              {committed} of {d.fillFloorLb} lb reserved ({fillPct}%){live ? ` across ${live.reservations} reservation${live.reservations === 1 ? "" : "s"}` : ""}. Harvest clock starts at {d.fillFloorLb} lb.
+              {committed} of {d.fillFloorLb} lb asked for so far ({fillPct}%){live ? ` across ${live.reservations} request${live.reservations === 1 ? "" : "s"}` : ""}. Harvest clock starts at {d.fillFloorLb} lb.
             </p>
             <div className="meter" aria-hidden="true"><span style={{ width: `${fillPct}%` }} /></div>
             <p className="muted">
-              After fill: {d.ageDays} days age + {d.cutPackDays} days cut/pack. Hold at the plant {CLOCK.holdGraceDays} days.
+              After fill: {d.ageDays} days age + {d.cutPackDays} days cut/pack. Planned hold at the plant: {CLOCK.holdGraceDays} days.
             </p>
             <div className="row">
-              <Link className="btn" href={`/order?drop=${d.id}`}>Reserve this drop</Link>
+              <Link className="btn" href={`/order?drop=${d.id}`}>Join the list for this drop</Link>
               <Link className="btn ghost" href="/how">Read the clock</Link>
             </div>
           </article>

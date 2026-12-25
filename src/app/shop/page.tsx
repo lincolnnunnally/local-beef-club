@@ -24,7 +24,7 @@ function Shop() {
     <main className="section">
       <p className="eyebrow">Choose what you actually cook</p>
       <h1>Boxes, shares, and bulk.</h1>
-      <p className="lede">Prices are targets until the first animal math is real. Inventory will not sell more ribeyes than one steer has. Pork, chicken, and lamb open as drops when a local farm signs on. Join the list now and nothing is charged.</p>
+      <p className="lede">Prices are targets, not final. The rancher and the plant have not confirmed theirs yet. Inventory will not sell more ribeyes than one steer has. Pork, chicken, and lamb open as drops when a local farm signs on. Join the list now and nothing is charged.</p>
       <div className="grid" style={{ margin: "20px 0" }}>
         <label>
           Which meat
@@ -70,7 +70,7 @@ function Shop() {
             <p className="muted">{p.blurb}</p>
             <p>{p.contents.join(" · ")}</p>
             <p className="muted">{p.priceNote}</p>
-            <Link className="btn" href={`/order?product=${p.id}`}>{p.price || !p.estLb ? "Reserve" : "Join the list"}</Link>
+            <Link className="btn" href={`/order?product=${p.id}`}>{p.estLb ? "Join the list" : "Ask for a quote"}</Link>
           </article>
         ))}
       </div>

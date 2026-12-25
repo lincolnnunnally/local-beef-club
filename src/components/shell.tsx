@@ -17,13 +17,12 @@ export function Shell({ children }: { children: React.ReactNode }) {
             <Link href="/how">How it works</Link>
             <Link href="/desk">Desk</Link>
           </nav>
-          <Link className="btn" href="/order">Reserve</Link>
+          <Link className="btn" href="/order">Join the list</Link>
         </header>
         {children}
         <footer className="footer">
           Local Beef Club is the paid farm-to-table door. Plenty is the pantry.
-          Meat stays at the inspected processor until pickup or a short local run —
-          no club freezer truck required.
+          Meat stays at the inspected processor until you pick it up.
           <span style={{ display: "flex", gap: 16, marginTop: 12 }}>
             <Link href="/privacy">Privacy</Link>
             <Link href="/terms">Terms</Link>

@@ -198,7 +198,7 @@ export function DeskCatalog({ overlay, post, reload }: Props) {
 
       <h3 style={{ marginTop: 32 }}>Farms on the site</h3>
       <p className="muted">
-        The public profile on the Farms page. Tick only the practices the rancher has confirmed to you, and tick “Confirmed by the rancher” once he has; until then the page says confirmation is still open. This is separate from the rancher’s seller record below.
+        The public profile on the Farms page. Tick only the practices the rancher has confirmed to you, and tick “Confirmed by the rancher” once he has; until then the page says it is not confirmed and hides the practices. This is separate from the rancher’s seller record below.
       </p>
       <div className="grid">
         {farms.map((f) => (
@@ -239,6 +239,7 @@ export function DeskCatalog({ overlay, post, reload }: Props) {
             <label>Inspection, as shown<input value={p.inspection} placeholder="Georgia state-inspected, Est. 53" onChange={(e) => setPlant(p.id, { inspection: e.target.value })} /></label>
             <label style={{ fontSize: ".9rem" }}><input type="checkbox" style={{ width: "auto", marginRight: 8 }} checked={p.pickup} onChange={(e) => setPlant(p.id, { pickup: e.target.checked })} />Buyers can pick up there</label>
             <label style={{ fontSize: ".9rem" }}><input type="checkbox" style={{ width: "auto", marginRight: 8 }} checked={p.holdFrozen} onChange={(e) => setPlant(p.id, { holdFrozen: e.target.checked })} />Holds boxes frozen</label>
+            <label style={{ fontSize: ".9rem" }}><input type="checkbox" style={{ width: "auto", marginRight: 8 }} checked={p.confirmed} onChange={(e) => setPlant(p.id, { confirmed: e.target.checked })} />Confirmed by the plant</label>
             <label>Notes shown on the site<textarea value={p.notes} onChange={(e) => setPlant(p.id, { notes: e.target.value })} /></label>
             {!inCode(PROCESSORS, p.id) && <button className="btn ghost" type="button" style={{ marginTop: 12 }} onClick={() => { setPlants((l) => l.filter((x) => x.id !== p.id)); touch(); }}>Remove plant</button>}
           </article>
