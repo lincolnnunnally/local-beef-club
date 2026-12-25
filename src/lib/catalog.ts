@@ -35,7 +35,7 @@ export type Processor = {
 export type Species = "beef" | "pork" | "chicken" | "lamb";
 
 export const SPECIES: Array<{ id: Species; label: string; note: string }> = [
-  { id: "beef", label: "Beef", note: "First farm and processor in conversation now." },
+  { id: "beef", label: "Beef", note: "The first farm and processor are not confirmed yet." },
   { id: "pork", label: "Pork", note: "Interest list. Opens as a drop when a local hog farm signs on." },
   { id: "chicken", label: "Chicken", note: "Interest list. Opens as a drop when a pastured-poultry farm signs on." },
   { id: "lamb", label: "Lamb", note: "Interest list. Opens as a drop when a local sheep farm signs on." },
@@ -82,12 +82,12 @@ export const PROCESSORS: Processor[] = [
     id: "mclemore",
     name: "McLemore’s Abattoir",
     city: "Vidalia, Georgia",
-    inspection: "Georgia state-inspected (to confirm on the call)",
+    inspection: "Inspection still to be confirmed",
     species: ["Cattle"],
     pickup: true,
     holdFrozen: true,
     notes:
-      "Preferred first processor so meat stays on their freezer floor until you pick it up or a short local delivery run. Pricing, labels, and hold fees still need a direct conversation.",
+      "The plant we hope to start with, so meat can stay in their freezer until you pick it up. Nothing is agreed yet: pricing, pickup, labels, and hold fees still need a direct conversation.",
     confirmed: false,
   },
 ];
@@ -99,7 +99,7 @@ export const FARMS: Farm[] = [
     area: "Swainsboro area",
     milesFromVidalia: 28,
     story:
-      "First ranch on the board. We will only publish raising details the farmer stands behind. Until that conversation is written down, treat practices below as the standard we are asking for — not a finished claim.",
+      "The ranch we hope to start with. Nothing is agreed yet. We will only publish how the animals are raised once the farmer has told us and stands behind it.",
     practices: {
       grassFed: true,
       grassFinished: true,
@@ -333,8 +333,8 @@ export const DROPS: Drop[] = [
     species: "beef",
     farmId: "semiema",
     processorId: "mclemore",
-    orderBy: "2026-12-14",
-    pickupOn: "2027-01-04",
+    orderBy: "",
+    pickupOn: "",
     pickupIsEstimate: true,
     packagedLb: 465,
     committedLb: 0,
@@ -357,8 +357,17 @@ export function processorById(id: string) {
   return PROCESSORS.find((p) => p.id === id);
 }
 
+/**
+ * The ready date to show a buyer, or "" while there is not a real one. An estimate made before the drop
+ * fills is not shown: the clock has not started, so any date is a guess.
+ */
+export function readyDate(d: Drop) {
+  const clockStarted = d.status === "harvest-set" || d.status === "aging" || d.status === "ready";
+  return d.pickupOn && (clockStarted || !d.pickupIsEstimate) ? d.pickupOn : "";
+}
+
 export function priceLabel(p: Product) {
-  if (p.price) return `$${p.price}`;
+  if (p.price) return `Target $${p.price}`;
   return p.estLb ? "Interest list" : "Quoted";
 }
 

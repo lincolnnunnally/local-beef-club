@@ -1,4 +1,7 @@
 import { CLOCK, readyCopy } from "@/lib/timing";
+import { pageMeta } from "@/lib/page-meta";
+
+export const metadata = pageMeta("/how", "How a Beef Drop Works", "How a local beef drop fills, how long aging and packing take, and when you pick up.");
 
 export default function HowPage() {
   return (
@@ -7,11 +10,11 @@ export default function HowPage() {
       <h1>We do not harvest a steer for one eighth.</h1>
       <p className="lede">{readyCopy()}</p>
       <ol className="lede">
-        <li>You reserve a box. No harvest yet.</li>
+        <li>You join the list for a box. No harvest yet, and nothing to pay.</li>
         <li>The drop fills to {CLOCK.fillFloorLb} reserved pounds — families, kitchens, and grocery together. If it does not fill, the date moves or the rancher decides whether to go ahead.</li>
         <li>Harvest date is set. You get word: the clock started.</li>
         <li>About {CLOCK.ageDays} days aging, then {CLOCK.cutPackFreezeDays} days to cut, pack, freeze.</li>
-        <li>Ready at McLemore’s. Pickup, hold ({CLOCK.holdGraceDays} days grace), or a short local run.</li>
+        <li>Ready at the plant. Pick it up, or have it held (we are planning on {CLOCK.holdGraceDays} days grace).</li>
       </ol>
       <div className="grid" style={{ marginTop: 28 }}>
         <article className="card">
@@ -20,7 +23,7 @@ export default function HowPage() {
         </article>
         <article className="card">
           <h3>Storage is a cost</h3>
-          <p>After the grace window, plant storage is about ${CLOCK.storagePerWeek}/week until McLemore’s gives a real number. Delivery is about ${CLOCK.deliveryPerStop} a stop in town.</p>
+          <p>After the grace window, storage costs money. Our estimate is about ${CLOCK.storagePerWeek} a week until the plant gives a real number. Pickup is at the plant; delivery is not offered.</p>
         </article>
         <article className="card">
           <h3>Grocery stores</h3>

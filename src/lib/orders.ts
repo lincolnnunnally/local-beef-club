@@ -13,7 +13,7 @@ export const FARMER_STATUSES: FarmerStatus[] = ["new", "talking", "confirmed", "
 export const FULFILLMENT_LABEL: Record<Fulfillment, string> = {
   "processor-pickup": "Pickup at processor",
   "processor-hold": "Hold frozen at processor",
-  "local-delivery": "Short local run",
+  "local-delivery": "Asked about delivery (not offered yet)",
 };
 
 /** Row as stored in lbc_reservations. */

@@ -2,7 +2,7 @@
 
 import { useSearchParams } from "next/navigation";
 import { FormEvent, Suspense, useState } from "react";
-import { PRODUCTS, SPECIES, speciesLabel } from "@/lib/catalog";
+import { PRODUCTS, SPECIES, readyDate, speciesLabel } from "@/lib/catalog";
 import { useCatalog } from "@/lib/use-catalog";
 
 function OrderForm() {
@@ -59,7 +59,7 @@ function OrderForm() {
   if (done) {
     return (
       <main className="section">
-        <p className="eyebrow">Reserved</p>
+        <p className="eyebrow">Got it</p>
         <h1>You are on the list. Ticket {done.ticket}.</h1>
         <p className="lede">
           Nothing is charged today. We will contact you when the drop fills with the real ready date and final price, before you pay anything.
@@ -76,8 +76,8 @@ function OrderForm() {
   return (
     <main className="section">
       <p className="eyebrow">One form. We handle the rest.</p>
-      <h1>Reserve local meat.</h1>
-      <p className="notice">No charge today. You are claiming a slot. Harvest waits until the drop fills, then aging and packing take about three weeks. Pork, chicken, and lamb are interest lists until a local farm signs on.</p>
+      <h1>Join the list for local meat.</h1>
+      <p className="notice">No charge today, and no farm, price or date is final yet. You are telling us what you want, and you see the final price before you pay. Harvest waits until the drop fills, then aging and packing take about three weeks. Pork, chicken, and lamb are interest lists until a local farm signs on.</p>
       <form onSubmit={onSubmit} className="card" style={{ marginTop: 20 }}>
         <label>Name<input name="name" required placeholder="Your name" /></label>
         <label>Email<input name="email" type="email" required /></label>
@@ -100,7 +100,7 @@ function OrderForm() {
             {SPECIES.map((sp) => (
               <optgroup key={sp.id} label={sp.label}>
                 {catalog.products.filter((p) => p.species === sp.id).map((p) => (
-                  <option key={p.id} value={p.id}>{p.name}{p.price ? ` · $${p.price}` : p.estLb ? " · interest list" : " · quoted"}</option>
+                  <option key={p.id} value={p.id}>{p.name}{p.price ? ` · target $${p.price}` : p.estLb ? " · interest list" : " · quoted"}</option>
                 ))}
               </optgroup>
             ))}
@@ -110,7 +110,7 @@ function OrderForm() {
           Which drop
           <select name="dropId" key={`${product.species}-${drops.map((d) => d.id).join(",")}`} defaultValue={defaultDrop}>
             {drops.map((d) => (
-              <option key={d.id} value={d.id}>{d.title} · target {d.pickupOn}</option>
+              <option key={d.id} value={d.id}>{d.title} · {readyDate(d) ? `ready ${readyDate(d)}` : "date set when it fills"}</option>
             ))}
             <option value="">{drops.length ? "Whichever drop is next" : `No ${speciesLabel(product.species).toLowerCase()} drop yet. Put me on the list`}</option>
           </select>
@@ -122,7 +122,7 @@ function OrderForm() {
         <label>
           How I get it
           <select name="fulfillment" defaultValue="processor-pickup">
-            <option value="processor-pickup">{product.species === "beef" ? "Pick up at McLemore’s when ready" : "Pick up at the processor when ready"}</option>
+            <option value="processor-pickup">Pick up at the processor when ready</option>
             <option value="processor-hold">Hold frozen at the processor</option>
             <option value="local-delivery">Ask about delivery (not offered yet; we will tell you if it opens)</option>
           </select>
@@ -146,7 +146,7 @@ function OrderForm() {
           I understand we do not harvest until this drop fills, then aging and packing take about three more weeks. The ready date can slide.
         </label>
         {error && <p className="notice" role="alert">{error}</p>}
-        <button className="btn" type="submit" disabled={busy} style={{ marginTop: 16 }}>{busy ? "Saving…" : drops.length ? "Reserve this drop" : "Put me on the list"}</button>
+        <button className="btn" type="submit" disabled={busy} style={{ marginTop: 16 }}>{busy ? "Saving…" : "Put me on the list"}</button>
       </form>
     </main>
   );
